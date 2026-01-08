@@ -1,0 +1,346 @@
+openapi: 3.0.0
+info:
+  title: UAS - Web Service Development - MULYADI HERU BAKHTIYAR (22.01.55.3008) 
+  version: 1.0.0
+  description: API SISTEM PENCATATAN MASUK KELUAR UANG
+
+servers:
+  - url: http://localhost
+    description: Local Development
+
+tags:
+  - name: Auth
+  - name: User
+  - name: Kategori
+  - name: Dompet
+  - name: Transaksi
+  - name: Setting
+
+security:
+  - bearerAuth: []
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: API_TOKEN
+
+  schemas:
+
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+        nama:
+          type: string
+        username:
+          type: string
+        alamat:
+          type: string
+          nullable: true
+
+    Kategori:
+      type: object
+      properties:
+        id:
+          type: integer
+        nama:
+          type: string
+
+    Dompet:
+      type: object
+      properties:
+        id:
+          type: integer
+        nama:
+          type: string
+
+    Transaksi:
+      type: object
+      properties:
+        id:
+          type: integer
+        dompet_id:
+          type: integer
+        kategori_id:
+          type: integer
+        tanggal:
+          type: string
+          format: date
+        tipe:
+          type: string
+          enum: [masuk, keluar]
+        nominal:
+          type: number
+        keterangan:
+          type: string
+          nullable: true
+
+    Setting:
+      type: object
+      properties:
+        pengeluaran_hari:
+          type: number
+          nullable: true
+        pengeluaran_bulan:
+          type: number
+          nullable: true
+
+paths:
+
+  /api/register:
+    post:
+      tags: [Auth]
+      summary: Register user baru
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              required: [nama, username, password]
+              properties:
+                nama:
+                  type: string
+                username:
+                  type: string
+                password:
+                  type: string
+                alamat:
+                  type: string
+                  nullable: true
+      responses:
+        200:
+          description: Register berhasil
+        422:
+          description: Validasi gagal
+
+  /api/login:
+    post:
+      tags: [Auth]
+      summary: Login user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              required: [username, password]
+              properties:
+                username:
+                  type: string
+                password:
+                  type: string
+      responses:
+        200:
+          description: Login berhasil (return token)
+
+  /api/me:
+    get:
+      tags: [User]
+      summary: Ambil data user login
+      security:
+        - bearerAuth: []
+      responses:
+        200:
+          description: Data user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+
+  /api/logout:
+    post:
+      tags: [Auth]
+      summary: Logout user
+      security:
+        - bearerAuth: []
+      responses:
+        200:
+          description: Logout berhasil
+
+  /api/kategori:
+    get:
+      tags: [Kategori]
+      summary: List kategori
+      responses:
+        200:
+          description: OK
+    post:
+      tags: [Kategori]
+      summary: Tambah kategori
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              required: [nama]
+              properties:
+                nama:
+                  type: string
+      responses:
+        201:
+          description: Created
+
+  /api/kategori/{id}:
+    put:
+      tags: [Kategori]
+      summary: Update kategori
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              required: [nama]
+              properties:
+                nama:
+                  type: string
+      responses:
+        200:
+          description: Updated
+
+    delete:
+      tags: [Kategori]
+      summary: Hapus kategori
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Deleted
+
+  /api/dompet:
+    get:
+      tags: [Dompet]
+      summary: List dompet
+      responses:
+        200:
+          description: OK
+    post:
+      tags: [Dompet]
+      summary: Tambah dompet
+      requestBody:
+        content:
+          application/json:
+            schema:
+              required: [nama]
+              properties:
+                nama:
+                  type: string
+      responses:
+        201:
+          description: Created
+
+  /api/dompet/{id}:
+    put:
+      tags: [Dompet]
+      summary: Update dompet
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              required: [nama]
+              properties:
+                nama:
+                  type: string
+      responses:
+        200:
+          description: Updated
+
+    delete:
+      tags: [Dompet]
+      summary: Hapus dompet
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Deleted
+
+  /api/transaksi:
+    get:
+      tags: [Transaksi]
+      summary: List transaksi
+      responses:
+        200:
+          description: OK
+    post:
+      tags: [Transaksi]
+      summary: Tambah transaksi
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Transaksi'
+      responses:
+        201:
+          description: Created
+
+  /api/transaksi/{id}:
+    put:
+      tags: [Transaksi]
+      summary: Update transaksi
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Transaksi'
+      responses:
+        200:
+          description: Updated
+
+    delete:
+      tags: [Transaksi]
+      summary: Hapus transaksi
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Deleted
+
+  /api/setting:
+    get:
+      tags: [Setting]
+      summary: Ambil setting user
+      responses:
+        200:
+          description: OK
+
+    put:
+      tags: [Setting]
+      summary: Update setting user
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Setting'
+      responses:
+        200:
+          description: Updated
